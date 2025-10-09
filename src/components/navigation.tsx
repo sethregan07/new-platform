@@ -2,16 +2,20 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { Menu } from "@/components/ui/menu"
 import { cn } from "@/lib/utils"
 import { useState, useEffect, useRef } from "react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { getCurrentUser, logout, isAuthenticated } from "@/lib/authService"
 
 const Navigation = () => {
   const pathname = usePathname()
+  const router = useRouter()
   const [isDark, setIsDark] = useState(false)
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null)
+  const [currentUser, setCurrentUser] = useState<{id: string; name: string; email: string; role: string} | null>(null)
   const learnLinkRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
@@ -34,11 +38,31 @@ const Navigation = () => {
     }
   }, [isDark])
 
+  // Check authentication status on mount
+  useEffect(() => {
+    const checkAuth = () => {
+      const user = getCurrentUser()
+      setCurrentUser(user)
+    }
+    checkAuth()
+
+    // Listen for storage changes (login/logout from other tabs)
+    const handleStorageChange = () => checkAuth()
+    window.addEventListener('storage', handleStorageChange)
+    return () => window.removeEventListener('storage', handleStorageChange)
+  }, [])
+
   // Close mobile menu on route change
   useEffect(() => {
     setIsMobileMenuOpen(false)
     setIsFeaturesOpen(false)
   }, [pathname])
+
+  const handleLogout = () => {
+    logout()
+    setCurrentUser(null)
+    router.push('/')
+  }
 
   const toggleDarkMode = () => {
     document.documentElement.classList.toggle('dark')
@@ -275,16 +299,43 @@ const Navigation = () => {
               </svg>
             )}
           </Button>
-          <Link href="/login">
-            <Button variant="ghost" size="sm">
-              Log in
-            </Button>
-          </Link>
-          <Link href="/signup">
-            <Button size="sm">
-              Sign up
-            </Button>
-          </Link>
+
+          {currentUser ? (
+            <Menu.Root>
+              <Menu.Trigger asChild>
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-xs font-medium">
+                    {currentUser.name.charAt(0).toUpperCase()}
+                  </div>
+                  {currentUser.name}
+                </Button>
+              </Menu.Trigger>
+              <Menu.Content>
+                <Menu.Item asChild>
+                  <Link href="/profile" className="cursor-pointer">
+                    Profile
+                  </Link>
+                </Menu.Item>
+                <Menu.Separator />
+                <Menu.Item onClick={handleLogout} className="cursor-pointer">
+                  Log out
+                </Menu.Item>
+              </Menu.Content>
+            </Menu.Root>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" size="sm">
+                  Log in
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm">
+                  Sign up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
@@ -538,4 +589,3 @@ const Navigation = () => {
 }
 
 export default Navigation
-

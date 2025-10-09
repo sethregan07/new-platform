@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Microservices Setup
 
-## Getting Started
-
-First, run the development server:
-
+## Quick Start
+1. Navigate to microservices directory
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd backend/microservices
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Build services
+```bash
+docker-compose build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Start services
+```bash
+docker-compose up -d
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Key Services
+- Ghost CMS: http://localhost:2369
+- Mautic: http://localhost:8080
+- API Gateway: http://localhost:3001
+- Auth Service: http://localhost:4001
+- Jaeger UI (Tracing): http://localhost:16686
+- Kibana (Logging): http://localhost:5601
+- Prometheus (Monitoring): http://localhost:9090
 
-## Learn More
+## Troubleshooting
+- Check service logs: 
+  ```bash
+  docker-compose logs [service-name]
+  ```
+- Restart specific service:
+  ```bash
+  docker-compose restart [service-name]
+  ```
+- Stop all services:
+  ```bash
+  docker-compose down
+  ```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Common Issues
+- Ensure Docker is running
+- Check network connectivity
+- Verify environment variables

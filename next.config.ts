@@ -16,6 +16,18 @@ const nextConfig = {
         pathname: '/**'
       }
     ]
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/auth/:path*',
+        destination: 'http://localhost:3001/api/auth/:path*',
+      },
+      {
+        source: '/api/users/:path*',
+        destination: 'http://localhost:3001/api/users/:path*',
+      }
+    ];
   }
 };
 
